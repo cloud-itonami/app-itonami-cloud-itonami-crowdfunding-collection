@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-crowdfunding-collection
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.crowdfundingcollection.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-crowdfunding-collection")
+  (:iri-base "https://itonami.cloud/ns/crowdfunding-collection#")
+
+  (class :crowdfunding-collection/Campaign
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-collection/entityId)
+    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/campaignName :crowdfunding-collection/creatorId :crowdfunding-collection/targetAmount :crowdfunding-collection/currentAmount :crowdfunding-collection/deadline :crowdfunding-collection/phase])
+    (:invariant "A collection plan must not exist for a campaign whose state is not :funding-succeeded or :collecting; the governor re-checks independently o")
+    (:meaning "governor"))
+
+  (class :crowdfunding-collection/Backer
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-collection/entityId)
+    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/backerName :crowdfunding-collection/pledgeAmount :crowdfunding-collection/pledgeTimestamp :crowdfunding-collection/rewardTierId :crowdfunding-collection/paymentMethodHash])
+    (:invariant "The advisor is sealed into one node of a langgraph StateGraph and never turns findings into a verdict; it only proposes.")
+    (:meaning "advisor"))
+
+  (class :crowdfunding-collection/CollectionPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-collection/entityId)
+    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/campaignId :crowdfunding-collection/totalCharged :crowdfunding-collection/totalSettled :crowdfunding-collection/status :crowdfunding-collection/authorisedAt :crowdfunding-collection/finalizedAt])
+    (:invariant "Campaign phase transitions follow a strict 0→3 progression with no edge from :live to :collecting; :funding-succeeded is a mandatory interme")
+    (:meaning "gate"))
+
+  (class :crowdfunding-collection/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-collection/entityId)
+    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/eventType :crowdfunding-collection/actorId :crowdfunding-collection/campaignId :crowdfunding-collection/timestamp :crowdfunding-collection/payloadHash])
+    (:invariant "Every governance decision and collection event produces an append-only ledger entry with a named author; entries are never modified or delet")
+    (:meaning "ledger"))
+
+  (class :crowdfunding-collection/RewardTier
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-collection/entityId)
+    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/tierName :crowdfunding-collection/pledgeLevel :crowdfunding-collection/description :crowdfunding-collection/inventoryCount])
+    (:invariant "The actor authorises charges but holds no funds and no keys; a separate rail performs the actual payment movement.")
+    (:meaning "operation"))
+
+  (class :crowdfunding-collection/CollectionAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-collection/entityId)
+    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/advisorState :crowdfunding-collection/lastEvaluationAt :crowdfunding-collection/recommendation :crowdfunding-collection/confidence])
+    (:invariant "All collection state is persisted in the store with referential integrity between campaigns, backers, plans, and ledger entries.")
+    (:meaning "store"))
+
+  (relation :crowdfunding-collection/campaignHasBackers
+    (:from :crowdfunding-collection/Campaign)
+    (:to :crowdfunding-collection/Backer)
+    (:foreign-key :crowdfunding-collection/entityId))
+
+  (relation :crowdfunding-collection/campaignHasRewardTiers
+    (:from :crowdfunding-collection/Campaign)
+    (:to :crowdfunding-collection/RewardTier)
+    (:foreign-key :crowdfunding-collection/entityId))
+
+  (relation :crowdfunding-collection/backerPledgedForTier
+    (:from :crowdfunding-collection/Backer)
+    (:to :crowdfunding-collection/RewardTier)
+    (:foreign-key :crowdfunding-collection/entityId))
+
+  (relation :crowdfunding-collection/collectionPlanForCampaign
+    (:from :crowdfunding-collection/CollectionPlan)
+    (:to :crowdfunding-collection/Campaign)
+    (:foreign-key :crowdfunding-collection/entityId))
+
+  (relation :crowdfunding-collection/auditEntryForCampaign
+    (:from :crowdfunding-collection/AuditLedgerEntry)
+    (:to :crowdfunding-collection/Campaign)
+    (:foreign-key :crowdfunding-collection/entityId))
+
+  (action :crowdfunding-collection/authorise-collection-plan
+    (:target :crowdfunding-collection/CollectionPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Authorises a collection plan against a campaign, enforcing that the campaign is in :funding-succeeded or :collecting state. The governor re-checks independently."))
+
+  (action :crowdfunding-collection/finalize-collection-plan
+    (:target :crowdfunding-collection/CollectionPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes an authorised collection plan, recording the statement of what actually landed. Escalates in every phase including 3."))
+
+  (action :crowdfunding-collection/record-audit-entry
+    (:target :crowdfunding-collection/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new entry to the append-only audit ledger with a named author and event type."))
+
+  (action :crowdfunding-collection/advance-campaign-phase
+    (:target :crowdfunding-collection/Campaign)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the campaign through the 0→3 phase gate, enforcing that no edge exists from :live to :collecting without passing through :funding-succeeded."))
+
+  (action :crowdfunding-collection/evaluate-collection-eligibility
+    (:target :crowdfunding-collection/CollectionAdvisor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the advisor node to evaluate whether a campaign is eligible for collection and produce a recommendation."))
+
+)
