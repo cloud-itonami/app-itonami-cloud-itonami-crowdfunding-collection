@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { Backer } from './objects/Backer.js';
-export { Campaign } from './objects/Campaign.js';
-export { CollectionAdvisor } from './objects/CollectionAdvisor.js';
-export { CollectionPlan } from './objects/CollectionPlan.js';
-export { RewardTier } from './objects/RewardTier.js';
+export { CrowdfundingCollectionConceptNode } from './objects/CrowdfundingCollectionConceptNode.js';
+export { CrowdfundingCollectionCrosswalkEdge } from './objects/CrowdfundingCollectionCrosswalkEdge.js';
+export { CrowdfundingCollectionReceipt } from './objects/CrowdfundingCollectionReceipt.js';
+export { CrowdfundingCollectionSchemeEntry } from './objects/CrowdfundingCollectionSchemeEntry.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
