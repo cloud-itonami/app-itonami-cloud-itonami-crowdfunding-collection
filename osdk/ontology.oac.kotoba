@@ -6,111 +6,91 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-crowdfunding-collection")
   (:iri-base "https://itonami.cloud/ns/crowdfunding-collection#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :crowdfunding-collection/Campaign
+  (class :crowdfunding-collection/CrowdfundingCollectionSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-collection/entityId)
-    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/campaignName :crowdfunding-collection/creatorId :crowdfunding-collection/targetAmount :crowdfunding-collection/currentAmount :crowdfunding-collection/deadline :crowdfunding-collection/phase])
-    (:invariant "A collection plan must not exist for a campaign whose state is not :funding-succeeded or :collecting; the governor re-checks independently o")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-collection/schemeEntryId)
+    (:required [:crowdfunding-collection/schemeEntryId :crowdfunding-collection/schemeCode :crowdfunding-collection/canonicalParentScheme :crowdfunding-collection/codebookDigest :crowdfunding-collection/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (CROWDFUNDING-COLLECTION)"))
 
-  (class :crowdfunding-collection/Backer
+  (class :crowdfunding-collection/CrowdfundingCollectionConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-collection/entityId)
-    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/backerName :crowdfunding-collection/pledgeAmount :crowdfunding-collection/pledgeTimestamp :crowdfunding-collection/rewardTierId :crowdfunding-collection/paymentMethodHash])
-    (:invariant "The advisor is sealed into one node of a langgraph StateGraph and never turns findings into a verdict; it only proposes.")
-    (:meaning "advisor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-collection/conceptNodeId)
+    (:required [:crowdfunding-collection/conceptNodeId :crowdfunding-collection/classificationCode :crowdfunding-collection/canonicalLabel :crowdfunding-collection/hierarchyDepth :crowdfunding-collection/parentConceptCode :crowdfunding-collection/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in CROWDFUNDING-COLLECTION hierarchy"))
 
-  (class :crowdfunding-collection/CollectionPlan
+  (class :crowdfunding-collection/CrowdfundingCollectionCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-collection/entityId)
-    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/campaignId :crowdfunding-collection/totalCharged :crowdfunding-collection/totalSettled :crowdfunding-collection/status :crowdfunding-collection/authorisedAt :crowdfunding-collection/finalizedAt])
-    (:invariant "Campaign phase transitions follow a strict 0→3 progression with no edge from :live to :collecting; :funding-succeeded is a mandatory interme")
-    (:meaning "gate"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-collection/crosswalkEdgeId)
+    (:required [:crowdfunding-collection/crosswalkEdgeId :crowdfunding-collection/targetSchemeCode :crowdfunding-collection/targetConceptCode :crowdfunding-collection/mappingRelation :crowdfunding-collection/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for CROWDFUNDING-COLLECTION"))
 
-  (class :crowdfunding-collection/AuditLedgerEntry
+  (class :crowdfunding-collection/CrowdfundingCollectionReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-collection/entityId)
-    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/eventType :crowdfunding-collection/actorId :crowdfunding-collection/campaignId :crowdfunding-collection/timestamp :crowdfunding-collection/payloadHash])
-    (:invariant "Every governance decision and collection event produces an append-only ledger entry with a named author; entries are never modified or delet")
-    (:meaning "ledger"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-collection/receiptId)
+    (:required [:crowdfunding-collection/receiptId :crowdfunding-collection/rootCid :crowdfunding-collection/storageBackend :crowdfunding-collection/verifiedAt :crowdfunding-collection/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for CROWDFUNDING-COLLECTION"))
 
-  (class :crowdfunding-collection/RewardTier
-    (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-collection/entityId)
-    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/tierName :crowdfunding-collection/pledgeLevel :crowdfunding-collection/description :crowdfunding-collection/inventoryCount])
-    (:invariant "The actor authorises charges but holds no funds and no keys; a separate rail performs the actual payment movement.")
-    (:meaning "operation"))
+  (relation :crowdfunding-collection/schemeToConceptNodes
+    (:from :crowdfunding-collection/CrowdfundingCollectionSchemeEntry)
+    (:to :crowdfunding-collection/CrowdfundingCollectionConceptNode)
+    (:foreign-key :crowdfunding-collection/schemeEntryId))
 
-  (class :crowdfunding-collection/CollectionAdvisor
-    (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-collection/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-collection/entityId)
-    (:required [:crowdfunding-collection/entityId :crowdfunding-collection/advisorState :crowdfunding-collection/lastEvaluationAt :crowdfunding-collection/recommendation :crowdfunding-collection/confidence])
-    (:invariant "All collection state is persisted in the store with referential integrity between campaigns, backers, plans, and ledger entries.")
-    (:meaning "store"))
+  (relation :crowdfunding-collection/conceptToCrosswalkEdges
+    (:from :crowdfunding-collection/CrowdfundingCollectionConceptNode)
+    (:to :crowdfunding-collection/CrowdfundingCollectionCrosswalkEdge)
+    (:foreign-key :crowdfunding-collection/conceptNodeId))
 
-  (relation :crowdfunding-collection/campaignHasBackers
-    (:from :crowdfunding-collection/Campaign)
-    (:to :crowdfunding-collection/Backer)
-    (:foreign-key :crowdfunding-collection/entityId))
+  (relation :crowdfunding-collection/schemeToReceipts
+    (:from :crowdfunding-collection/CrowdfundingCollectionSchemeEntry)
+    (:to :crowdfunding-collection/CrowdfundingCollectionReceipt)
+    (:foreign-key :crowdfunding-collection/schemeEntryId))
 
-  (relation :crowdfunding-collection/campaignHasRewardTiers
-    (:from :crowdfunding-collection/Campaign)
-    (:to :crowdfunding-collection/RewardTier)
-    (:foreign-key :crowdfunding-collection/entityId))
+  (cross-relation :crowdfunding-collection/crowdfundingCollectionToRepositoryAnchor
+    (:from :crowdfunding-collection/CrowdfundingCollectionSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :crowdfunding-collection/repositoryAnchorId))
 
-  (relation :crowdfunding-collection/backerPledgedForTier
-    (:from :crowdfunding-collection/Backer)
-    (:to :crowdfunding-collection/RewardTier)
-    (:foreign-key :crowdfunding-collection/entityId))
+  (cross-relation :crowdfunding-collection/crowdfundingCollectionToCanonicalParent
+    (:from :crowdfunding-collection/CrowdfundingCollectionSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :crowdfunding-collection/canonicalTargetId))
 
-  (relation :crowdfunding-collection/collectionPlanForCampaign
-    (:from :crowdfunding-collection/CollectionPlan)
-    (:to :crowdfunding-collection/Campaign)
-    (:foreign-key :crowdfunding-collection/entityId))
-
-  (relation :crowdfunding-collection/auditEntryForCampaign
-    (:from :crowdfunding-collection/AuditLedgerEntry)
-    (:to :crowdfunding-collection/Campaign)
-    (:foreign-key :crowdfunding-collection/entityId))
-
-  (action :crowdfunding-collection/authorise-collection-plan
-    (:target :crowdfunding-collection/CollectionPlan)
+  (action :crowdfunding-collection/confirm-taxonomy-scheme
+    (:target :crowdfunding-collection/CrowdfundingCollectionSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Authorises a collection plan against a campaign, enforcing that the campaign is in :funding-succeeded or :collecting state. The governor re-checks independently."))
+    (:meaning "Confirm CROWDFUNDING-COLLECTION scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :crowdfunding-collection/finalize-collection-plan
-    (:target :crowdfunding-collection/CollectionPlan)
+  (action :crowdfunding-collection/register-concept-node
+    (:target :crowdfunding-collection/CrowdfundingCollectionConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Finalizes an authorised collection plan, recording the statement of what actually landed. Escalates in every phase including 3."))
+    (:meaning "Deterministically register a CROWDFUNDING-COLLECTION concept node from the official codebook."))
 
-  (action :crowdfunding-collection/record-audit-entry
-    (:target :crowdfunding-collection/AuditLedgerEntry)
+  (action :crowdfunding-collection/record-crosswalk-edge
+    (:target :crowdfunding-collection/CrowdfundingCollectionCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a new entry to the append-only audit ledger with a named author and event type."))
-
-  (action :crowdfunding-collection/advance-campaign-phase
-    (:target :crowdfunding-collection/Campaign)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Advances the campaign through the 0→3 phase gate, enforcing that no edge exists from :live to :collecting without passing through :funding-succeeded."))
-
-  (action :crowdfunding-collection/evaluate-collection-eligibility
-    (:target :crowdfunding-collection/CollectionAdvisor)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers the advisor node to evaluate whether a campaign is eligible for collection and produce a recommendation."))
+    (:meaning "Record a verified crosswalk edge from CROWDFUNDING-COLLECTION."))
 
 )

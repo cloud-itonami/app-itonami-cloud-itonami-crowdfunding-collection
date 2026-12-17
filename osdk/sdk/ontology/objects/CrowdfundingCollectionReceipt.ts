@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Campaign } from './Campaign.js';
-import type { RewardTier } from './RewardTier.js';
+import type { CrowdfundingCollectionSchemeEntry } from './CrowdfundingCollectionSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace Backer {
+export namespace CrowdfundingCollectionReceipt {
   export type PropertyKeys =
-    | 'backerName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'paymentMethodHash'
-    | 'pledgeAmount'
-    | 'pledgeTimestamp'
-    | 'rewardTierId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly campaign: $SingleLinkAccessor<Campaign>;
-    readonly selectedTier: RewardTier.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<CrowdfundingCollectionSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BackerName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly backerName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace Backer {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +70,39 @@ export namespace Backer {
     /**
      *   property status: active
      *
-     *   display name: 'PaymentMethodHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly paymentMethodHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PledgeAmount'
+     *   display name: 'ReceiptId'
      */
-    readonly pledgeAmount: $PropType['double'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PledgeTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pledgeTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RewardTierId'
+     *   display name: 'RootCid'
      */
-    readonly rewardTierId: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,47 @@ export namespace Backer {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<Backer, Backer.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<
+    CrowdfundingCollectionReceipt,
+    CrowdfundingCollectionReceipt.ObjectSet
+  > {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof Backer.Props = keyof Backer.Props,
-  > = $Osdk.Instance<Backer, OPTIONS, K>;
+    K extends keyof CrowdfundingCollectionReceipt.Props = keyof CrowdfundingCollectionReceipt.Props,
+  > = $Osdk.Instance<CrowdfundingCollectionReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof Backer.Props = keyof Backer.Props,
+    K extends keyof CrowdfundingCollectionReceipt.Props = keyof CrowdfundingCollectionReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface Backer extends $ObjectTypeDefinition {
+export interface CrowdfundingCollectionReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'Backer';
-  primaryKeyApiName: 'entityId';
+  apiName: 'CrowdfundingCollectionReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: Backer.ObjectSet;
-    props: Backer.Props;
-    linksType: Backer.Links;
-    strictProps: Backer.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'Backer';
-    description: 'An individual who pledged funds to a campaign and is subject to collection authorisation.';
-    displayName: 'Backer';
+    objectSet: CrowdfundingCollectionReceipt.ObjectSet;
+    props: CrowdfundingCollectionReceipt.Props;
+    linksType: CrowdfundingCollectionReceipt.Links;
+    strictProps: CrowdfundingCollectionReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'CrowdfundingCollectionReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for CROWDFUNDING-COLLECTION.';
+    displayName: 'CROWDFUNDING-COLLECTION Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +163,24 @@ export interface Backer extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      campaign: $ObjectMetadata.Link<Campaign, false>;
-      selectedTier: $ObjectMetadata.Link<RewardTier, true>;
+      schemeEntry: $ObjectMetadata.Link<CrowdfundingCollectionSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BackerName'
+       *   display name: 'CanonicalTargetId'
        */
-      backerName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +196,6 @@ export interface Backer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +208,39 @@ export interface Backer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PaymentMethodHash'
+       *   display name: 'OntologyVerificationState'
        */
-      paymentMethodHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PledgeAmount'
+       *   display name: 'ReceiptId'
        */
-      pledgeAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PledgeTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      pledgeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RewardTierId'
+       *   display name: 'RootCid'
        */
-      rewardTierId: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +253,30 @@ export interface Backer extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.Backer';
+    rid: 'ri.CrowdfundingCollectionReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const Backer = {
+export const CrowdfundingCollectionReceipt = {
   type: 'object',
-  apiName: 'Backer',
+  apiName: 'CrowdfundingCollectionReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.Backer',
+    rid: 'ri.CrowdfundingCollectionReceipt',
   },
-} satisfies Backer & { internalDoNotUseMetadata: { rid: string } } as Backer;
+} satisfies CrowdfundingCollectionReceipt & {
+  internalDoNotUseMetadata: { rid: string };
+} as CrowdfundingCollectionReceipt;
